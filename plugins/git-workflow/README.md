@@ -1,6 +1,6 @@
 # Git Workflow Plugin
 
-## Version 3.0.1
+## Version 3.0.2
 
 Git workflows for Claude Code: Emoji Conventional Commits, pull requests, merge conflict resolution, post-merge cleanup, and the history of a PR description.
 
@@ -40,6 +40,10 @@ The skills also activate from natural language ("commit this", "open a PR", "I h
 Requirements: `git`, and the GitHub CLI `gh` for `create-pr`, `resolve-conflicts` (PR numbers) and `post-merge-cleanup`.
 
 ## Changelog
+
+### Version 3.0.2 (2026-12-06)
+
+- `post-merge-cleanup` sends any message the caller asked for (for example a `rex send` report) before it removes the worktree, because afterwards every shell command is refused until the working directory is reset
 
 ### Version 3.0.1 (2026-11-23)
 
