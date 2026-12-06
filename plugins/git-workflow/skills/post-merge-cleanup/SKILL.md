@@ -35,7 +35,7 @@ allowed-tools:
    - `git push origin --delete <branch>`
    - `git fetch --prune`
 
-   When the current directory is inside the worktree being removed, remove the worktree last, after step 5, and finish the report in the same turn: the directory disappears with the worktree.
+   When the current directory is inside the worktree being removed, remove the worktree last, after step 5, and finish the report in the same turn: the directory disappears with the worktree. Send any message the caller asked for (for example a `rex send` report) before the removal: afterwards every shell command is refused until the working directory is reset.
 5. **Mark the task done** (unless `--no-status-update`):
    - **Plane:** read the project's states (`mcp__plane__state`, action `list`) and set the work item to the state in group `completed` (usually "Done") with `mcp__plane__workitem`, action `update`. Plane does not close work items on merge by itself.
    - **STATUS.md:** set the task row to completed, update the progress row if there is one, and move newly unblocked tasks into "Next steps". Formats and recognised status words: [docs/status-md-format.md](docs/status-md-format.md). Then commit with `✅ chore: Mark <task_id> as completed` and push.
