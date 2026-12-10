@@ -1,6 +1,6 @@
 # Obsidian Plugin
 
-## Version 2.0.2
+## Version 2.0.3
 
 Task management through TaskNotes, LLM-Wiki curation, and productivity briefings for an Obsidian vault.
 
@@ -127,6 +127,10 @@ Default `<wiki-root>` is `Wiki/` relative to the vault root. Override via
 ---
 
 ## Changelog
+
+### Version 2.0.3 (2026-12-10)
+
+- The wiki validator no longer reports an asymmetric `related:` link when the target page has `type: hub` (hub or catalogue page), and `--auto-fix` no longer adds back-references to such pages. A hub that lists a non-hub page in its own `related:` is still checked.
 
 ### Version 2.0.2 (2026-11-14)
 

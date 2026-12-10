@@ -39,6 +39,10 @@ Output is a JSON array of findings: `{file, severity, rule, message, autofixable
 4. **Asymmetric `related:`.** If `A.related` resolves to wiki page `B`, then
    `B.related` must resolve back to `A`. Refs to non-wiki targets are ignored.
    Auto-fixable (add the missing back-reference).
+   **Hub exemption:** if `B` has `type: hub` in its frontmatter (hub or catalogue
+   page), no finding is reported, so `--auto-fix` never adds back-references to
+   hubs. Only the target is exempt: a hub listing a non-hub page in its own
+   `related:` is still checked.
 
 ## Semantic rules (LLM judgement, not in validate.py)
 
