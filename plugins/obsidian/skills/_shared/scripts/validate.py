@@ -90,6 +90,7 @@ def load_record(path):
 def build_index(vault_root):
     names = set()
     related = {}
+    hubs = set()
     wiki = vault_root / "_wiki"
     raw = vault_root / "_raw"
     for base in (wiki, raw):
@@ -105,7 +106,9 @@ def build_index(vault_root):
             rec = load_record(p)
             if isinstance(rec["fm"], dict):
                 related[p.stem] = {normalize_ref(r) for r in fm_related(rec["fm"])}
-    return {"names": names, "related": related}
+                if rec["fm"].get("type") == "hub":
+                    hubs.add(p.stem)
+    return {"names": names, "related": related, "hubs": hubs}
 
 
 def _scope_records(vault_root, target):
@@ -235,11 +238,15 @@ def check_deadlinks(records, index):
 def check_asymmetric(records, index):
     findings = []
     related = index["related"]
+    hubs = index.get("hubs", set())
     for rec in records:
         if not isinstance(rec["fm"], dict):
             continue
         stem = rec["path"].stem
         for ref in related.get(stem, set()):
+            # Hub and catalogue pages (`type: hub`) are not expected to link back.
+            if ref in hubs:
+                continue
             if ref in related and stem not in related[ref]:
                 findings.append({
                     "file": rec["path"],

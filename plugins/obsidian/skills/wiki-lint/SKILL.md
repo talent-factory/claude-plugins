@@ -58,7 +58,7 @@ the Migration Backlog soft-cap check as they are today.
 Trivial fixes with diff preview for user confirmation:
 
 - Derive missing `created:` from git log: `git log --diff-filter=A --follow --format=%aI -1 -- <file>`.
-- Synchronize asymmetric `related:` fields bidirectionally.
+- Synchronize asymmetric `related:` fields bidirectionally. Pages with `type: hub` as the target are exempt: they are neither reported nor given back-references.
 - Add `domain: <vault-domain>` if the field is missing.
 
 Everything else: report only, do not fix.

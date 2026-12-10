@@ -9,7 +9,7 @@ The unattended variant of `wiki-lint`. The checks, the report layout and the fix
 
 ## Flags
 
-- `--auto-fix`: apply the trivial, reversible fixes of `wiki-lint` (asymmetric back-references, missing `created` from git, missing `domain`). Default off.
+- `--auto-fix`: apply the trivial, reversible fixes of `wiki-lint` (asymmetric back-references, never towards `type: hub` pages; missing `created` from git, missing `domain`). Default off.
 - `--quiet`: no prompts, one stdout line, a machine-readable exit code. Required for cron. Destructive operations are skipped.
 
 ## Differences from `wiki-lint`

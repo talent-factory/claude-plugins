@@ -240,6 +240,59 @@ def test_asymmetric_ignores_non_wiki_refs(tmp_path):
     assert v.CHECKS["asymmetric"]([rec], index) == []
 
 
+def _asym_vault(tmp_path, a_type, b_type):
+    """A lists B in `related:`; B does not link back."""
+    sub = tmp_path / "_wiki"
+    sub.mkdir(exist_ok=True)
+    (sub / "A.md").write_text(
+        f"---\nkind: wiki\ntype: {a_type}\nrelated:\n  - \"[[B]]\"\n---\nx", encoding="utf-8")
+    (sub / "B.md").write_text(f"---\nkind: wiki\ntype: {b_type}\n---\nx", encoding="utf-8")
+    return v.build_index(tmp_path), v.load_record(sub / "A.md")
+
+
+def test_build_index_collects_hubs(tmp_path):
+    index, _ = _asym_vault(tmp_path, "concept", "hub")
+    assert index["hubs"] == {"B"}
+
+
+def test_asymmetric_exempts_hub_target(tmp_path):
+    index, rec = _asym_vault(tmp_path, "concept", "hub")
+    assert v.CHECKS["asymmetric"]([rec], index) == []
+
+
+def test_asymmetric_still_flags_non_hub_target(tmp_path):
+    index, rec = _asym_vault(tmp_path, "concept", "tool")
+    findings = v.CHECKS["asymmetric"]([rec], index)
+    assert len(findings) == 1 and findings[0]["autofixable"] is True
+
+
+def test_asymmetric_hub_source_unchanged(tmp_path):
+    # A hub listing a non-hub page that does not link back is still reported:
+    # the exemption concerns the target page only.
+    index, rec = _asym_vault(tmp_path, "hub", "concept")
+    findings = v.CHECKS["asymmetric"]([rec], index)
+    assert len(findings) == 1 and findings[0]["autofixable"] is True
+
+
+def test_asymmetric_hub_to_hub_exempt(tmp_path):
+    index, rec = _asym_vault(tmp_path, "hub", "hub")
+    assert v.CHECKS["asymmetric"]([rec], index) == []
+
+
+def test_asymmetric_hub_exemption_is_per_target(tmp_path):
+    sub = tmp_path / "_wiki"
+    sub.mkdir(exist_ok=True)
+    (sub / "A.md").write_text(
+        "---\nkind: wiki\ntype: concept\nrelated:\n  - \"[[H]]\"\n  - \"[[B]]\"\n---\nx",
+        encoding="utf-8")
+    (sub / "H.md").write_text("---\nkind: wiki\ntype: hub\n---\nx", encoding="utf-8")
+    (sub / "B.md").write_text("---\nkind: wiki\ntype: concept\n---\nx", encoding="utf-8")
+    index = v.build_index(tmp_path)
+    findings = v.CHECKS["asymmetric"]([v.load_record(sub / "A.md")], index)
+    assert [f["message"] for f in findings] == [
+        "asymmetric related: [[B]] does not link back to [[A]]"]
+
+
 import json as _json
 
 
