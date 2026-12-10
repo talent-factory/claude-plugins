@@ -61,7 +61,10 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const isFirstTime = context.payload.sender.type !== 'Bot';
+            const item = context.payload.pull_request || context.payload.issue;
+            const isFirstTime =
+              context.payload.sender.type !== 'Bot' &&
+              ['FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER'].includes(item.author_association);
 
             if (isFirstTime) {
               // Get the issue or PR number
