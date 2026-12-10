@@ -9,15 +9,6 @@ on:
       - "mkdocs.yml"
       - "plugins/*/README.md"
       - ".github/workflows/deploy-docs.yml"
-  pull_request:
-    types: [closed]
-    branches:
-      - main
-    paths:
-      - "docs/**"
-      - "mkdocs.yml"
-      - "plugins/*/README.md"
-      - ".github/workflows/deploy-docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -25,13 +16,10 @@ permissions:
 
 jobs:
   deploy:
-    # Skip if PR was closed without merge, run for push/workflow_dispatch or merged PRs
-    if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
     runs-on: ubuntu-24.04
-    # Serialize deploys: gh-deploy force-pushes gh-pages, and a push to main plus the
-    # merged-PR event start two runs seconds apart. Job level (not workflow level) so
-    # that skipped runs (PR closed without merge) never claim the group and replace a
-    # pending deploy. No cancel-in-progress: a running force-push must not be aborted.
+    # Serialize deploys: gh-deploy force-pushes gh-pages, so two runs (for example two
+    # quick merges or a manual dispatch) must never overlap. No cancel-in-progress:
+    # a running force-push must not be aborted.
     concurrency:
       group: deploy-docs
       cancel-in-progress: false
