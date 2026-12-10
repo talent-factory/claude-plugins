@@ -61,10 +61,13 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const item = context.payload.pull_request || context.payload.issue;
+            // author_association reflects commit/PR history, so it is only
+            // meaningful for pull requests. Issues are greeted but not labelled.
+            const pr = context.payload.pull_request;
             const isFirstTime =
+              pr !== undefined &&
               context.payload.sender.type !== 'Bot' &&
-              ['FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER'].includes(item.author_association);
+              ['FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER'].includes(pr.author_association);
 
             if (isFirstTime) {
               // Get the issue or PR number
